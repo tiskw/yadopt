@@ -9,6 +9,7 @@ testing those cases instead.
 # Import standard libraries.
 import pathlib
 import sys
+import tempfile
 
 # For type hinting.
 from typing import TypeAlias
@@ -19,6 +20,21 @@ import yadopt
 
 # Data type aliases.
 Path: TypeAlias = pathlib.Path
+
+
+def test_unicode_toml():
+    """
+    Round-trip a non-BMP character and an escaped control character through TOML.
+    """
+    docstr = "Options:\n    --label STR    Experiment label.\n"
+    label = "run-\U0001F680\x7f"
+    args = yadopt.parse(docstr, ["--label", label])
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for suffix in ("toml", "toml.gz"):
+            path = Path(tmpdir) / f"args.{suffix}"
+            yadopt.save(path, args, metadata=False)
+            assert yadopt.load(path).label == label
 
 
 def test_broken_json():
@@ -90,6 +106,8 @@ def test_legacy_toml_20260926():
 
 
 if __name__ == "__main__":
+
+    test_unicode_toml()
 
     # Test for broken JSON/TOML format.
     test_broken_json()

@@ -59,7 +59,7 @@ def save(path: str | Path, args: YadOptArgs, metadata: bool = True, indent: int 
         with open_fn(path_out, "wt") as ofp:
             json.dump(data_dict, ofp, indent=indent)
     elif any(path_out.name.endswith(sfx) for sfx in [".toml", ".toml.gz"]):
-        with open_fn(path_out, "wt") as ofp:
+        with open_fn(path_out, "wt", encoding="utf-8") as ofp:
             ofp.write(dump_toml(data_dict))
 
 

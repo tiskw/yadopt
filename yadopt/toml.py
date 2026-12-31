@@ -106,8 +106,8 @@ def to_toml_value(value: Any) -> str:
     if isinstance(value, bool):
         return str(value).lower()
 
-    # Other values.
-    return json.dumps(value)
+    # TOML rejects JSON surrogate-pair escapes for non-BMP characters and requires DEL to be escaped.
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", r"\u007f")
 
 
 # vim: expandtab tabstop=4 shiftwidth=4 fdm=marker
